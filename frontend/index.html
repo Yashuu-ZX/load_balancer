@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Load Balancer Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>🔄 Load Balancer Dashboard</h1>
+            <div class="header-controls">
+                <div class="control-buttons">
+                    <button class="control-btn start-btn" id="startBtn" title="Start Traffic Generator">
+                        <span class="btn-icon">▶️</span> Start
+                    </button>
+                    <button class="control-btn stop-btn" id="stopBtn" title="Stop Traffic Generator" disabled>
+                        <span class="btn-icon">⏸️</span> Stop
+                    </button>
+                    <button class="control-btn reset-btn" id="resetBtn" title="Reset Metrics">
+                        <span class="btn-icon">🔄</span> Reset
+                    </button>
+                    <button class="control-btn export-btn" id="exportBtn" title="Export Metrics">
+                        <span class="btn-icon">📥</span> Export
+                    </button>
+                </div>
+                <div class="connection-status">
+                    <span class="status-indicator" id="statusIndicator"></span>
+                    <span id="connectionStatus">Connecting...</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-content">
+                    <div class="stat-label">Total Requests</div>
+                    <div class="stat-value" id="totalRequests">0</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-content">
+                    <div class="stat-label">Success Rate</div>
+                    <div class="stat-value" id="successRate">0%</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⚡</div>
+                <div class="stat-content">
+                    <div class="stat-label">Avg Response Time</div>
+                    <div class="stat-value" id="avgResponseTime">0ms</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🖥️</div>
+                <div class="stat-content">
+                    <div class="stat-label">Active Servers</div>
+                    <div class="stat-value" id="activeServers">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="panel">
+                <h2>📈 Request Rate</h2>
+                <canvas id="requestRateChart"></canvas>
+            </div>
+
+            <div class="panel">
+                <h2>⏱️ Response Time</h2>
+                <canvas id="responseTimeChart"></canvas>
+            </div>
+
+            <div class="panel servers-panel">
+                <h2>🖥️ Backend Servers</h2>
+                <div id="serverList" class="server-list"></div>
+            </div>
+
+            <div class="panel">
+                <h2>🔀 Load Distribution</h2>
+                <canvas id="loadDistributionChart"></canvas>
+            </div>
+        </div>
+
+        <div class="full-width-panel">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>📝 Recent Requests</h2>
+                    <div class="panel-actions">
+                        <button class="action-btn" id="clearLogsBtn" title="Clear Request Logs">
+                            🗑️ Clear
+                        </button>
+                        <button class="action-btn" id="pauseLogsBtn" title="Pause Log Updates">
+                            ⏸️ Pause
+                        </button>
+                    </div>
+                </div>
+                <div class="request-log" id="requestLog"></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <h2>⚙️ System Status</h2>
+                <div class="panel-actions">
+                    <button class="action-btn" id="refreshBtn" title="Refresh Metrics">
+                        🔄 Refresh
+                    </button>
+                </div>
+            </div>
+            <div class="status-grid">
+                <div class="status-item">
+                    <span class="status-label">Rate Limiter:</span>
+                    <span class="status-badge" id="rateLimiterStatus">Active</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Health Checker:</span>
+                    <span class="status-badge" id="healthCheckerStatus">Active</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Circuit Breaker:</span>
+                    <span class="status-badge" id="circuitBreakerStatus">Closed</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">Load Balancing:</span>
+                    <span class="status-badge" id="loadBalancingAlgo">Round Robin</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Traffic Control Panel -->
+        <div class="panel traffic-control-panel">
+            <h2>🎯 Traffic Generator</h2>
+            <div class="traffic-controls">
+                <div class="control-group">
+                    <label for="trafficRate">Requests per Second:</label>
+                    <input type="range" id="trafficRate" min="1" max="50" value="5" step="1">
+                    <span id="trafficRateValue">5</span> req/s
+                </div>
+                <div class="control-group">
+                    <label for="trafficDuration">Duration (seconds):</label>
+                    <input type="number" id="trafficDuration" min="5" max="300" value="30" step="5">
+                </div>
+                <div class="control-group">
+                    <label for="trafficEndpoint">Target Endpoint:</label>
+                    <select id="trafficEndpoint">
+                        <option value="/api/test">/api/test</option>
+                        <option value="/api/health">/api/health</option>
+                        <option value="/api/random">/api/random</option>
+                    </select>
+                </div>
+                <div class="traffic-stats">
+                    <div class="traffic-stat-item">
+                        <span class="stat-label">Generated:</span>
+                        <span id="generatedRequests">0</span>
+                    </div>
+                    <div class="traffic-stat-item">
+                        <span class="stat-label">Remaining:</span>
+                        <span id="remainingRequests">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
