@@ -97,7 +97,7 @@ class CircuitBreaker:
                 if time.time() - cb['open_time'] >= CONFIG['circuit_breaker']['timeout_seconds']:
                     cb['state'] = 'HALF_OPEN'
                     cb['successes'] = 0
-                    print(f"[CircuitBreaker] {server_id}: OPEN → HALF_OPEN")
+                    print(f"[CircuitBreaker] {server_id}: OPEN -> HALF_OPEN")
                     return True
                 return False
             elif cb['state'] == 'HALF_OPEN':
@@ -116,7 +116,7 @@ class CircuitBreaker:
                 if cb['successes'] >= CONFIG['circuit_breaker']['success_threshold']:
                     cb['state'] = 'CLOSED'
                     cb['failures'] = 0
-                    print(f"[CircuitBreaker] {server_id}: HALF_OPEN → CLOSED")
+                    print(f"[CircuitBreaker] {server_id}: HALF_OPEN -> CLOSED")
             elif cb['state'] == 'CLOSED':
                 cb['failures'] = 0
     
@@ -132,11 +132,11 @@ class CircuitBreaker:
             if cb['state'] == 'HALF_OPEN':
                 cb['state'] = 'OPEN'
                 cb['open_time'] = time.time()
-                print(f"[CircuitBreaker] {server_id}: HALF_OPEN → OPEN (failure)")
+                print(f"[CircuitBreaker] {server_id}: HALF_OPEN -> OPEN (failure)")
             elif cb['state'] == 'CLOSED' and cb['failures'] >= CONFIG['circuit_breaker']['failure_threshold']:
                 cb['state'] = 'OPEN'
                 cb['open_time'] = time.time()
-                print(f"[CircuitBreaker] {server_id}: CLOSED → OPEN ({cb['failures']} failures)")
+                print(f"[CircuitBreaker] {server_id}: CLOSED -> OPEN ({cb['failures']} failures)")
 
 
 class LoadBalancer:
@@ -218,21 +218,21 @@ class GatewayHandler(BaseHTTPRequestHandler):
         if not TokenBucket.try_consume(client_ip):
             stats['rate_limited'] += 1
             self.send_error_response(429, "Too Many Requests - Rate limit exceeded")
-            print(f"  → 429 Rate Limited")
+            print(f"  -> 429 Rate Limited")
             return
         
         # Select backend server
         server = LoadBalancer.select_server()
         if not server:
             self.send_error_response(503, "Service Unavailable - No healthy servers")
-            print(f"  → 503 No servers available")
+            print(f"  -> 503 No servers available")
             return
         
         # Check circuit breaker
         if not CircuitBreaker.allow_request(server['id']):
             stats['circuit_open'] += 1
             self.send_error_response(503, f"Service Unavailable - Circuit breaker OPEN for {server['id']}")
-            print(f"  → 503 Circuit breaker OPEN for {server['id']}")
+            print(f"  -> 503 Circuit breaker OPEN for {server['id']}")
             return
         
         # Forward request to backend
@@ -276,14 +276,14 @@ class GatewayHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(response.content)
             
-            print(f"  → {response.status_code} via {server['id']} ({duration_ms:.0f}ms)")
+            print(f"  -> {response.status_code} via {server['id']} ({duration_ms:.0f}ms)")
             
         except Exception as e:
             CircuitBreaker.record_failure(server['id'])
             stats['backend_errors'] += 1
             server_stats[server['id']]['failure_count'] += 1
             self.send_error_response(504, f"Gateway Timeout - {str(e)}")
-            print(f"  → 504 Error: {e}")
+            print(f"  -> 504 Error: {e}")
     
     def send_error_response(self, code, message):
         self.send_response(code)

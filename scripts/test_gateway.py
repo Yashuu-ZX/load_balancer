@@ -129,7 +129,7 @@ if __name__ == '__main__':
     print("Test Results:")
     print("=" * 50)
     for name, passed in results.items():
-        status = "✓ PASSED" if passed else "✗ FAILED"
+        status = "[OK] PASSED" if passed else "[FAIL] FAILED"
         print(f"{name}: {status}")
     
     passed = sum(results.values())
