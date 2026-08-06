@@ -34,7 +34,7 @@ int main(int argc, char* argv[]) {
         gateway::LogLevel log_level = gateway::LogLevel::INFO;
         if (config.log_level == "debug") log_level = gateway::LogLevel::DEBUG;
         else if (config.log_level == "warn") log_level = gateway::LogLevel::WARN;
-        else if (config.log_level == "error") log_level = gateway::LogLevel::ERROR;
+        else if (config.log_level == "error") log_level = gateway::LogLevel::ERR;
         
         gateway::Logger::getInstance().init(config.log_file, log_level);
         

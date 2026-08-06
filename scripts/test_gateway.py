@@ -8,7 +8,7 @@ import time
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-GATEWAY_URL = "http://localhost:8080"
+GATEWAY_URL = "http://127.0.0.1:8080"
 
 def test_basic_request():
     """Test basic request forwarding"""

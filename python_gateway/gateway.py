@@ -205,10 +205,57 @@ class GatewayHandler(BaseHTTPRequestHandler):
         elif self.path == '/app.js':
             self.serve_static_file('frontend/app.js', 'application/javascript')
             return
+        elif self.path == '/observability.html':
+            self.serve_static_file('frontend/observability.html', 'text/html')
+            return
+        elif self.path == '/observability.css':
+            self.serve_static_file('frontend/observability.css', 'text/css')
+            return
+        elif self.path == '/observability.js':
+            self.serve_static_file('frontend/observability.js', 'application/javascript')
+            return
         
         # API endpoints
         if self.path == '/api/metrics':
             self.send_metrics()
+            return
+        elif self.path == '/api/config/algorithm' and self.command == 'POST':
+            content_length = int(self.headers.get('Content-Length', 0))
+            if content_length > 0:
+                body = self.rfile.read(content_length).decode('utf-8')
+                print(f"[{datetime.now().strftime('%H:%M:%S')}] Changed algorithm to {body}")
+                # Python mock only has round robin, so we just log it to pretend
+            
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(b'{"status":"success"}')
+            return
+        elif self.path == '/api/config/server' and self.command == 'POST':
+            content_length = int(self.headers.get('Content-Length', 0))
+            if content_length > 0:
+                body = self.rfile.read(content_length).decode('utf-8')
+                print(f"[{datetime.now().strftime('%H:%M:%S')}] Server toggled: {body}")
+                
+                # Parse basic json like {"id":"1","healthy":false}
+                server_id = "1"
+                if '"id":"2"' in body: server_id = "2"
+                if '"id":"3"' in body: server_id = "3"
+                if '"id":"4"' in body: server_id = "4"
+                
+                is_healthy = "false" not in body
+                
+                for s in CONFIG['backend_servers']:
+                    if s['id'] == f"server-{server_id}":
+                        s['healthy'] = is_healthy
+                        break
+            
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Access-Control-Allow-Origin', '*')
+            self.end_headers()
+            self.wfile.write(b'{"status":"success"}')
             return
         elif self.path == '/stats':
             self.send_stats()

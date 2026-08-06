@@ -3,16 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Load Balancer Simulator</title>
+    <title>Load Balancer Simulator & Observability</title>
     <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
     <div class="container">
         <header>
             <h1>Load Balancer Simulator</h1>
             <p class="subtitle">Visualize Round Robin, Least Connections, Random and Weighted algorithms distributing requests.</p>
+            <div id="connectionStatus" class="disconnected">Connecting to Live Metrics...</div>
         </header>
 
+        <!-- SIMULATOR CONTROLS -->
         <div class="controls-container">
             <div class="algorithm-tabs">
                 <button class="algo-btn active" data-algo="round-robin">Round Robin</button>
@@ -30,7 +33,7 @@
                         <span class="icon">↺</span> Reset
                     </button>
                     <div class="rate-control">
-                        <label for="rateSlider">Rate:</label>
+                        <label for="rateSlider">Sim Rate:</label>
                         <input type="range" id="rateSlider" min="1" max="10" value="2" step="1">
                         <span id="rateValue">2/s</span>
                     </div>
@@ -45,9 +48,9 @@
             </div>
         </div>
 
+        <!-- SIMULATOR CANVAS -->
         <div class="simulator-canvas" id="simulatorCanvas">
             <div class="nodes-container">
-                <!-- Request Source -->
                 <div class="node-wrapper source-wrapper">
                     <div class="node-title">Requests</div>
                     <div class="node-box source-box" id="node-source">
@@ -55,7 +58,6 @@
                     </div>
                 </div>
 
-                <!-- Load Balancer -->
                 <div class="node-wrapper lb-wrapper">
                     <div class="node-box lb-box" id="node-lb">
                         <div class="node-title-inner">Load<br>Balancer</div>
@@ -63,7 +65,6 @@
                     </div>
                 </div>
 
-                <!-- Servers -->
                 <div class="servers-container">
                     <div class="server-card" id="server-1" data-id="1">
                         <div class="server-name">Server 1</div>
@@ -73,7 +74,6 @@
                             <div class="load-bar-fill"></div>
                         </div>
                     </div>
-                    
                     <div class="server-card" id="server-2" data-id="2">
                         <div class="server-name">Server 2</div>
                         <div class="server-stats"><span class="reqs">0</span> reqs &bull; load: <span class="load-val">0</span></div>
@@ -82,7 +82,6 @@
                             <div class="load-bar-fill"></div>
                         </div>
                     </div>
-
                     <div class="server-card" id="server-3" data-id="3">
                         <div class="server-name">Server 3</div>
                         <div class="server-stats"><span class="reqs">0</span> reqs &bull; load: <span class="load-val">0</span></div>
@@ -91,7 +90,6 @@
                             <div class="load-bar-fill"></div>
                         </div>
                     </div>
-
                     <div class="server-card" id="server-4" data-id="4">
                         <div class="server-name">Server 4</div>
                         <div class="server-stats"><span class="reqs">0</span> reqs &bull; load: <span class="load-val">0</span></div>
@@ -103,18 +101,58 @@
                 </div>
             </div>
             
-            <svg class="connections-svg" id="connectionsSvg">
-                <!-- Lines will be drawn here by JS -->
-            </svg>
+            <svg class="connections-svg" id="connectionsSvg"></svg>
+            <div class="particles-container" id="particlesContainer"></div>
+        </div>
 
-            <div class="particles-container" id="particlesContainer">
-                <!-- Particles will be dynamically injected here -->
+        <!-- OBSERVABILITY SUMMARY -->
+        <div class="summary-stats">
+            <div class="stat-box">
+                <div class="stat-title">Algorithm</div>
+                <div class="stat-value" id="valAlgorithm">Round Robin</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">Total Requests</div>
+                <div class="stat-value accent" id="valTotalReqs">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">Success Rate</div>
+                <div class="stat-value" id="valSuccessRate">0%</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-title">Avg Response Time</div>
+                <div class="stat-value" id="valAvgResp">0ms</div>
             </div>
         </div>
 
-        <footer>
-            Gold dots = requests in flight. Click server buttons to toggle them on/off. Adjust rate to simulate load.
-        </footer>
+        <!-- OBSERVABILITY DETAILS GRID -->
+        <div class="dashboard-grid">
+            <div class="panel">
+                <h2>Request Throughput (RPS)</h2>
+                <div class="chart-container">
+                    <canvas id="throughputChart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel server-status-panel">
+                <h2>Live Server Health</h2>
+                <table id="serverTable">
+                    <thead>
+                        <tr>
+                            <th>Server</th>
+                            <th>Status</th>
+                            <th>Handled</th>
+                            <th>Failures</th>
+                            <th>Latency</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
     </div>
     <script src="app.js"></script>
 </body>

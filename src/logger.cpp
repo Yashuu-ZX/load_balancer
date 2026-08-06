@@ -48,8 +48,8 @@ void Logger::warn(const std::string& message) {
 }
 
 void Logger::error(const std::string& message) {
-    if (level_ <= LogLevel::ERROR) {
-        log(LogLevel::ERROR, message);
+    if (level_ <= LogLevel::ERR) {
+        log(LogLevel::ERR, message);
     }
 }
 
@@ -90,7 +90,7 @@ std::string Logger::levelToString(LogLevel level) const {
         case LogLevel::DEBUG: return "DEBUG";
         case LogLevel::INFO:  return "INFO ";
         case LogLevel::WARN:  return "WARN ";
-        case LogLevel::ERROR: return "ERROR";
+        case LogLevel::ERR: return "ERROR";
         default: return "UNKNOWN";
     }
 }

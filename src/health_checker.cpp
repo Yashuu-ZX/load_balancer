@@ -1,6 +1,6 @@
 #include "health_checker.h"
 #include "logger.h"
-#include <boost/asio.hpp>
+#include <asio.hpp>
 
 namespace gateway {
 
@@ -68,18 +68,18 @@ void HealthChecker::run() {
 
 bool HealthChecker::checkServerHealth(std::shared_ptr<BackendServer> server) {
     try {
-        boost::asio::io_context io_context;
-        boost::asio::ip::tcp::socket socket(io_context);
-        boost::asio::ip::tcp::resolver resolver(io_context);
+        asio::io_context io_context;
+        asio::ip::tcp::socket socket(io_context);
+        asio::ip::tcp::resolver resolver(io_context);
         
         // Set timeout
-        socket.open(boost::asio::ip::tcp::v4());
+        socket.open(asio::ip::tcp::v4());
         
         // Try to connect
         auto endpoints = resolver.resolve(server->host, std::to_string(server->port));
         
-        boost::system::error_code ec;
-        boost::asio::connect(socket, endpoints, ec);
+        asio::error_code ec;
+        asio::connect(socket, endpoints, ec);
         
         if (ec) {
             LOG_DEBUG("Health check failed for " + server->address() + ": " + ec.message());
@@ -89,7 +89,7 @@ bool HealthChecker::checkServerHealth(std::shared_ptr<BackendServer> server) {
         // Send simple HTTP GET request
         std::string request = "GET /health HTTP/1.1\r\nHost: " + 
                             server->host + "\r\nConnection: close\r\n\r\n";
-        boost::asio::write(socket, boost::asio::buffer(request), ec);
+        asio::write(socket, asio::buffer(request), ec);
         
         if (ec) {
             socket.close();
@@ -97,8 +97,8 @@ bool HealthChecker::checkServerHealth(std::shared_ptr<BackendServer> server) {
         }
         
         // Read response (just check if we get something back)
-        boost::asio::streambuf response;
-        boost::asio::read_until(socket, response, "\r\n", ec);
+        asio::streambuf response;
+        asio::read_until(socket, response, "\r\n", ec);
         
         socket.close();
         

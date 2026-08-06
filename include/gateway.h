@@ -5,12 +5,13 @@
 #include "rate_limiter.h"
 #include "circuit_breaker.h"
 #include "http_parser.h"
-#include <boost/asio.hpp>
+#include <asio.hpp>
 #include <memory>
 #include <atomic>
 #include <mutex>
 #include <deque>
 #include <chrono>
+#include <thread>
 
 namespace gateway {
 
@@ -23,7 +24,7 @@ struct Metrics {
     std::atomic<uint64_t> failed_requests{0};
     std::atomic<uint64_t> total_response_time_ms{0};
     
-    std::mutex history_mutex;
+    std::mutex history_mutex; // Still needed for history deque
     std::deque<double> request_rate_history;  // requests per second
     std::deque<double> response_time_history; // avg response time in ms
     std::chrono::steady_clock::time_point last_history_update;
@@ -56,18 +57,19 @@ public:
     void start();
     void stop();
     
+    // Allow sessions to access components
+    std::shared_ptr<LoadBalancer> getLoadBalancer() { return load_balancer_; }
+    RateLimiter* getRateLimiter() { return rate_limiter_.get(); }
+    CircuitBreaker* getCircuitBreaker() { return circuit_breaker_.get(); }
+    Metrics* getMetrics() { return &metrics_; }
+    asio::io_context& getIoContext() { return io_context_; }
+    
 private:
     void acceptConnections();
-    void handleClient(std::shared_ptr<boost::asio::ip::tcp::socket> client_socket);
-    
-    HttpResponse forwardRequest(const HttpRequest& request, std::shared_ptr<BackendServer> server);
-    HttpResponse handleMetricsRequest();
-    HttpResponse handleStaticFile(const std::string& path);
-    bool isApiRequest(const std::string& path) const;
     
     Config config_;
-    boost::asio::io_context io_context_;
-    std::unique_ptr<boost::asio::ip::tcp::acceptor> acceptor_;
+    asio::io_context io_context_;
+    std::unique_ptr<asio::ip::tcp::acceptor> acceptor_;
     
     std::shared_ptr<LoadBalancer> load_balancer_;
     std::unique_ptr<HealthChecker> health_checker_;

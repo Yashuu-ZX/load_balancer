@@ -14,7 +14,8 @@ enum class LogLevel {
     DEBUG,
     INFO,
     WARN,
-    ERROR
+    ERR,
+    FATAL
 };
 
 /**

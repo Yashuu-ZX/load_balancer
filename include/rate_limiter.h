@@ -4,6 +4,7 @@
 #include <unordered_map>
 #include <mutex>
 #include <chrono>
+#include <memory>
 
 namespace gateway {
 

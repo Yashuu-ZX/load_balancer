@@ -2,7 +2,8 @@
 
 #include <string>
 #include <memory>
-#include <boost/asio.hpp>
+#include <atomic>
+#include <asio.hpp>
 
 namespace gateway {
 
@@ -14,8 +15,8 @@ struct BackendServer {
     std::string host;
     int port;
     int weight;
-    bool healthy;
-    int active_connections;
+    std::atomic<bool> healthy;
+    std::atomic<int> active_connections;
     
     BackendServer(const std::string& id, const std::string& host, int port, int weight = 1)
         : id(id), host(host), port(port), weight(weight), healthy(true), active_connections(0) {}
